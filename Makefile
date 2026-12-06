@@ -11,7 +11,7 @@ CPP_TESTS := $(shell find tests/cpp -name 'autorais_*.cpp' -type f 2>/dev/null)
 CPP_EXECUTABLES := $(patsubst tests/cpp/%.cpp,$(BUILD_DIR)/autorais/%,$(CPP_TESTS))
 .SECONDARY:
 
-.PHONY: build test cobertura planta controlador supervisor
+.PHONY: build test cobertura planta controlador supervisor progresso painel teste-progresso
 build: $(BUILD_DIR)/controlador $(CPP_EXECUTABLES)
 
 $(BUILD_DIR)/controlador: $(CPP_OBJECTS)
@@ -42,3 +42,12 @@ controlador: build
 
 supervisor:
 	$(PYTHON) -m streamlit run supervisor/app.py --browser.gatherUsageStats=false
+
+progresso:
+	$(PYTHON) tools/progresso.py $(ARGS)
+
+painel:
+	$(PYTHON) -m streamlit run tools/painel_progresso.py --browser.gatherUsageStats=false --server.port 8502
+
+teste-progresso:
+	$(PYTHON) -m unittest discover -s tools/testes -p "teste_*.py"
