@@ -17,10 +17,23 @@ Sempre responda em português.
 - Leituras, análises e verificações que não modificam o projeto dispensam autorização.
 - Não faça commit, push nem ações destrutivas sem autorização explícita.
 
+## Integridade dos testes originais
+- Os testes originais fornecidos pelo professor são imutáveis.
+- Nunca modifique, exclua, renomeie ou substitua esses testes.
+- Nunca altere suas expectativas, condições ou critérios de aprovação para facilitar a implementação.
+- É permitido criar novos arquivos de teste, classes, casos de teste e funcionalidades de teste adicionais.
+- Os demais arquivos do projeto podem ser modificados quando necessário para atender aos requisitos, desde que a alteração seja justificada e respeite a metodologia de autorização definida neste documento.
+
 ## Arquitetura e qualidade
 - Aplique SOLID quando pertinente; priorize alta coesão, baixo acoplamento e separação de responsabilidades.
 - Use classes, interfaces e padrões de projeto só quando o problema real justificar.
 - Evite complexidade desnecessária e soluções fora do escopo do trabalho.
+
+## Relatório de alterações
+- Sempre que realizar alterações no código, informe precisamente quais arquivos foram criados, modificados ou excluídos.
+- Identifique os locais específicos das alterações, indicando classes, funções, métodos ou seções relevantes.
+- Resuma objetivamente o que foi alterado em cada local.
+- Não se limite a listar os nomes dos arquivos: permita que o usuário localize e compreenda exatamente onde as mudanças foram realizadas.
 
 ## Comentários e documentação (em português)
 
