@@ -10,7 +10,6 @@ from dataclasses import replace
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 
 from progresso import ANCORA, ESTADOS, aplicar_evidencias, carregar_itens, ler_ancoras
