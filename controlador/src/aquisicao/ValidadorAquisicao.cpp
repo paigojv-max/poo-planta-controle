@@ -142,8 +142,9 @@ DadosPlanta ValidadorAquisicao::validar(const nlohmann::json& documento) const {
     }
     std::optional<std::string> erroComando = textoOpcional(campo(documento, "erro_comando"), "erro_comando");
     std::optional<std::string> motivoSeguro = textoOpcional(campo(documento, "motivo_seguro"), "motivo_seguro");
+    // "sem_comando" é o valor inicial do simulador fornecido, além dos três do contrato.
     if (motivoSeguro && *motivoSeguro != "sem_arquivo" && *motivoSeguro != "comando_invalido" &&
-        *motivoSeguro != "comando_expirado") {
+        *motivoSeguro != "comando_expirado" && *motivoSeguro != "sem_comando") {
         falhar("motivo_seguro desconhecido: " + *motivoSeguro);
     }
     return DadosPlanta(1, sessao, ciclo, timestamp, instante, std::move(leituras), atuadores,

@@ -46,6 +46,9 @@ int main() {
                   "extremos 0 e 100");
         verificar(df.atuadores().bomba() == 100.0 && *df.erroComando() == "id repetido" && !df.motivoSeguro(),
                   "atuadores/erro/motivo");
+        json inicial = valido();
+        inicial["motivo_seguro"] = "sem_comando";  // valor inicial do simulador fornecido
+        verificar(*v.validar(inicial).motivoSeguro() == "sem_comando", "sem_comando aceito");
         json extra = valido();
         extra["campo_futuro"] = 1;  // campos desconhecidos no topo sao ignorados
         v.validar(extra);

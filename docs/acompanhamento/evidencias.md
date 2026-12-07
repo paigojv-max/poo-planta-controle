@@ -98,3 +98,163 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=00` -> `OK: Alarme, AnalisadorAlarmes e DiagnosticoAquisicao, regras e fronteiras`.
 - Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, tests/cpp/autorais_alarmes.cpp; branch feat/controlador-alarmes.
 - Observações/lacunas: a presença do alarme em telemetria.json é verificada em feat/controlador-escrita.
+
+## [OBR-05.2] Produzir comando_planta.json conforme o contrato
+
+- Data: 2026-12-07
+- Critérios comprovados: `comando_planta.json` contém exatamente versao, sessao, id e os dois percentuais; o id cresce (`max(último emitido, ultimo_comando)+1`) e no máximo um comando é emitido por aquisição (`GerenciadorComando::podeEmitir`).
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: PublicadorComando, PublicadorTelemetria e ConversorJson, formato do contrato`, `OK: GerenciadorComando, emissao, confirmacao, expiracao e ids`; o original `test_comando_aplicado_no_proximo_ciclo` passa com a planta real.
+- Arquivos/commits: controlador/src/controle/GerenciadorComando.cpp, controlador/src/comunicacao/PublicadorComando.cpp, tests/cpp/autorais_gerenciador_comando.cpp, tests/cpp/autorais_publicadores.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-05.3] Produzir telemetria.json preservando a origem e acrescentando alarmes
+
+- Data: 2026-12-07
+- Critérios comprovados: a telemetria copia versao, sessao, ciclo, timestamp, leituras, atuadores, ultimo_comando, erro_comando e motivo_seguro da aquisição validada e acrescenta `alarmes` (lista, vazia quando não há alarme), diagnóstico, idade, política e comandos.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: PublicadorComando, PublicadorTelemetria ...`; o original `test_aquisicao_preserva_origem_e_grandezas` passa.
+- Arquivos/commits: controlador/src/comunicacao/ConversorJson.cpp, tests/cpp/autorais_publicadores.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-05.4] Aguardar e mostrar a confirmação da planta
+
+- Data: 2026-12-07
+- Critérios comprovados: `ComandoAtuacao` nasce pendente e só é confirmado quando a planta informa `ultimo_comando >= id` numa aquisição seguinte; enquanto pendente, o controlador não emite outro comando (aguarda). A telemetria expõe `comando_avaliado.estado`.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso, ciclo completo, ...`; `test_comando_confirmado_altera_proxima_leitura` (planta real: confirmação e atuadores aplicados).
+- Arquivos/commits: controlador/src/controle/GerenciadorComando.cpp, tests/cpp/autorais_controlador_processo.cpp, tests/autorais_integracao_controlador.py; branch feat/controlador-escrita.
+- Observações/lacunas: a exibição da confirmação na tela fica para feat/supervisor-tela.
+
+## [OBR-05.5] Escrita completa por arquivo temporário e substituição do destino
+
+- Data: 2026-12-07
+- Critérios comprovados: `escreverAtomicamente` grava um temporário no mesmo diretório e o renomeia sobre o destino; em falha remove o temporário e preserva o destino. Comando, telemetria e estado usam somente essa função.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: EscritaAtomica, publicacao completa, substituicao e falha` (diretório inexistente e destino ocupado por diretório).
+- Arquivos/commits: controlador/src/comunicacao/EscritaAtomica.cpp, tests/cpp/autorais_escrita_atomica.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: não promete durabilidade diante de queda de energia (sem fsync), como o contrato admite.
+
+## [OBR-06.1] Tratar arquivo ausente
+
+- Data: 2026-12-07
+- Critérios comprovados: sem planta.json: código 1, diagnóstico `ausente`, nenhum arquivo criado e nenhum comando novo.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso ...` (diretório temporário vazio); o original `test_arquivo_ausente_sinaliza_falha` passa.
+- Arquivos/commits: controlador/src/controle/ControladorProcesso.cpp, tests/cpp/autorais_controlador_processo.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.2] Tratar JSON inválido e recuperar
+
+- Data: 2026-12-07
+- Critérios comprovados: JSON truncado é recusado (código 2) sem alterar telemetria e comando; ao voltar um arquivo válido, o mesmo objeto `ControladorProcesso` (e o binário na execução seguinte) retoma sem reinício.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso ...`; `test_arquivo_invalido_e_recuperacao`; o original `test_entrada_invalida_nao_vira_telemetria_nova` passa.
+- Arquivos/commits: tests/cpp/autorais_controlador_processo.cpp, tests/autorais_integracao_controlador.py; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.3] Tratar unidade ou tipo incompatível
+
+- Data: 2026-12-07
+- Critérios comprovados: unidade trocada (nível em C, temperatura em %) e tipo desconhecido são recusados pelo validador; no fluxo completo, o controlador retorna 2 e registra o motivo na saída de erro (`[invalida] aquisicao invalida: unidade incompativel ...`).
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ValidadorAquisicao ...` e `OK: ControladorProcesso ...` (unidade trocada preserva telemetria e comando).
+- Arquivos/commits: controlador/src/aquisicao/ValidadorAquisicao.cpp, tests/cpp/autorais_validador_aquisicao.cpp, tests/cpp/autorais_controlador_processo.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.4] Repetição de ciclo não reemite comando
+
+- Data: 2026-12-07
+- Critérios comprovados: reler a mesma sessão/ciclo classifica a aquisição como `repetido`: nenhum comando, nenhum id novo e nenhuma telemetria republicada (conteúdo idêntico).
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: EstadoControlador e RastreadorCiclo ...`, `OK: ControladorProcesso ...`; o original `test_mesmo_ciclo_nao_gera_novo_comando` passa.
+- Arquivos/commits: controlador/src/controle/RastreadorCiclo.cpp, tests/cpp/autorais_rastreador_ciclo.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.5] Reinício da planta (nova sessão)
+
+- Data: 2026-12-07
+- Critérios comprovados: sessão diferente é `NovaSessao` mesmo com ciclo menor; `EstadoControlador::reiniciarSessao` zera o ciclo e descarta o comando, e o próximo id volta a 1.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: EstadoControlador e RastreadorCiclo ...`, `OK: ControladorProcesso ...`; `test_reinicio_da_planta_reinicia_ids` (a nova planta aceita o id 1).
+- Arquivos/commits: controlador/src/controle/RastreadorCiclo.cpp, controlador/src/modelos/EstadoControlador.cpp, tests/autorais_integracao_controlador.py; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.6] Tratar dados antigos
+
+- Data: 2026-12-07
+- Critérios comprovados: aquisição com idade > 10 s é marcada `obsoleta` (telemetria com `AQUISICAO_OBSOLETA` e sem comando). Fronteira testada com relógio fixo: idade 10 → ok; 11 → obsoleta.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: Alarme, AnalisadorAlarmes e DiagnosticoAquisicao ...`, `OK: ConfiguracaoControle ...`, `OK: ControladorProcesso ...`.
+- Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, tests/cpp/autorais_alarmes.cpp, tests/cpp/autorais_controlador_processo.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.7] Leituras inválidas não viram medições novas
+
+- Data: 2026-12-07
+- Critérios comprovados: após entrada inválida, `telemetria.json` e `comando_planta.json` continuam byte a byte iguais aos anteriores; o validador não devolve medição parcial.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso ...` (compara o conteúdo antes e depois).
+- Arquivos/commits: tests/cpp/autorais_controlador_processo.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-02.2] Representar ao menos dois atuadores
+
+- Data: 2026-12-07
+- Critérios comprovados: o comando carrega bomba e aquecedor; `Atuadores` recusa valores fora de [0,100], NaN e infinito (exceção explícita); 0 e 100 são aceitos; as políticas saturam em [0,100].
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: Leitura, Atuadores e DadosPlanta ...`, `OK: Politicas ...`, `OK: PublicadorComando ...`.
+- Arquivos/commits: controlador/src/modelos/Atuadores.cpp, tests/cpp/autorais_modelos_aquisicao.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-03.1] Interface de política de controle
+
+- Data: 2026-12-07
+- Critérios comprovados: `PoliticaControle` é classe abstrata com `decidir`; `ControladorProcesso` guarda apenas `const PoliticaControle&` e só `criarPolitica` conhece as classes concretas.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso ...` executa o mesmo fluxo com as duas políticas.
+- Arquivos/commits: controlador/include/controle/PoliticaControle.hpp, controlador/include/controle/ControladorProcesso.hpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-04.1] Padrão Strategy aplicado à política
+
+- Data: 2026-12-07
+- Critérios comprovados: contexto `ControladorProcesso`, interface `PoliticaControle` e estratégias `ControleLigaDesliga`/`ControleProporcional` identificados no código e no README §9.7.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: Politicas ...`, `OK: ControladorProcesso ...`.
+- Arquivos/commits: controlador/include/controle/*.hpp, README.md §9.7; branch feat/controlador-escrita.
+- Observações/lacunas: o diagrama UML será incluído em docs/readme-entrega.
+
+## [OBR-04.2] Segundo padrão (Command, Repository, Observer ou outro justificado) implementado
+
+- Data: 2026-12-07
+- Critérios comprovados: Command: `ComandoAtuacao` dá identidade (id, sessão, ciclo de emissão) e estado a cada solicitação, e `GerenciadorComando` a confirma ou expira; tem papel real no fluxo (aguardar confirmação). Repository: `ArmazenamentoEstado`. Ambos têm testes próprios.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ComandoAtuacao ...`, `OK: GerenciadorComando ...`, `OK: ArmazenamentoEstado ...`.
+- Arquivos/commits: controlador/src/modelos/ComandoAtuacao.cpp, controlador/src/controle/GerenciadorComando.cpp, controlador/src/comunicacao/ArmazenamentoEstado.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-04.3] Padrões explicados: problema resolvido, classes, testes e alternativa mais simples
+
+- Data: 2026-12-07
+- Critérios comprovados: README §9.7 descreve, para Strategy, Command e Repository, o problema, as classes, os testes e a alternativa mais simples (com o motivo da rejeição).
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; revisão do README; os testes citados passam.
+- Arquivos/commits: README.md §9.7; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.1] Testes autorais C++ dos objetos criados, ligados ao make test
+
+- Data: 2026-12-07
+- Critérios comprovados: 17 executáveis `tests/cpp/autorais_*.cpp` verificam resultados (valores, estados, exceções e categorias) e ligam apenas a biblioteca do controlador, sem o `main.cpp`, conforme o Makefile.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; saída lista `AUTORAL C++: build/autorais/...` e `OK: ...` para cada um.
+- Arquivos/commits: tests/cpp/; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.5] Testes autorais: recusa de leitura inválida e dados antigos
+
+- Data: 2026-12-07
+- Critérios comprovados: recusa de leitura inválida (validador, controlador e binário) com estado preservado; dados antigos marcados como obsoletos, com fronteira 10/11 s e sem comando.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ValidadorAquisicao ...`, `OK: ControladorProcesso ...`, `OK: Alarme ...`.
+- Arquivos/commits: tests/cpp/autorais_validador_aquisicao.cpp, tests/cpp/autorais_controlador_processo.cpp, tests/cpp/autorais_alarmes.cpp; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.6] Testes autorais: emissão, confirmação e expiração de comando
+
+- Data: 2026-12-07
+- Critérios comprovados: emissão (id 1, um por ciclo), confirmação (`ultimo_comando >= id`), expiração (4 ciclos → pendente; 5 → expirado; também com timeout 1) e não renovação ao reler o ciclo.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: GerenciadorComando ...`, `OK: ControladorProcesso ...`; `test_comando_nao_confirmado_expira_apos_cinco_ciclos` (planta real: pendente ×4, expirado, id 2).
+- Arquivos/commits: tests/cpp/autorais_gerenciador_comando.cpp, tests/autorais_integracao_controlador.py; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.7] Testes autorais: reinício de sessão e recuperação de arquivo inválido
+
+- Data: 2026-12-07
+- Critérios comprovados: reinício de sessão e recuperação de arquivo inválido (planta.json e controlador_estado.json corrompidos) exercitados em diretório temporário, em C++ e com o binário.
+- Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso ...`, `OK: ArmazenamentoEstado ...`; `test_reinicio_da_planta_reinicia_ids`, `test_arquivo_invalido_e_recuperacao`.
+- Arquivos/commits: tests/cpp/autorais_controlador_processo.cpp, tests/cpp/autorais_armazenamento_estado.cpp, tests/autorais_integracao_controlador.py; branch feat/controlador-escrita.
+- Observações/lacunas: nenhuma.

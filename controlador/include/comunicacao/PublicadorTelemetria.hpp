@@ -1,14 +1,30 @@
 /*
  * Responsável por publicar os dados de telemetria destinados ao supervisório,
  * convertendo as informações representadas por Telemetria para JSON
- * e realizando a escrita no arquivo de comunicação.
- * Garante a publicação atômica dos dados, não sendo responsável por coletar,
- * validar ou modificar as informações recebidas.
+ * (ConversorJson) e realizando a escrita por meio de escreverAtomicamente.
+ * Não é responsável por coletar, validar ou modificar as informações recebidas.
  */
+#ifndef PUBLICADOR_TELEMETRIA_HPP
+#define PUBLICADOR_TELEMETRIA_HPP
 
- /*
- * IMPORTANTE:
- * A publicação do conteúdo deve utilizar a função compartilhada
- * de escrita atômica, evitando implementar seu próprio mecanismo
- * de criação de arquivo temporário e substituição do destino.
- */
+#include <filesystem>
+
+#include "modelos/Telemetria.hpp"
+
+class PublicadorTelemetria {
+public:
+    /** @parametro caminho Caminho de telemetria.json. */
+    explicit PublicadorTelemetria(std::filesystem::path caminho);
+
+    /**
+     * @resumo Publica a telemetria.
+     * @parametro telemetria Telemetria a publicar.
+     * @excecao ErroControlador (Escrita) se a escrita falhar; o arquivo anterior é preservado.
+     */
+    void publicar(const Telemetria& telemetria) const;
+
+private:
+    std::filesystem::path caminho_;
+};
+
+#endif

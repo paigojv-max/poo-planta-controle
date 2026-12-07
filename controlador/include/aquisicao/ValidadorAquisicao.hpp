@@ -10,7 +10,8 @@
  * uma grandeza "nivel" (unidade %) e uma "temperatura" (unidade C), valor
  * numérico finito em [0,100] e status "operando"; atuadores bomba e
  * aquecedor em [0,100]; ultimo_comando inteiro >= 0; erro_comando nulo ou
- * texto; motivo_seguro nulo ou um dos motivos do contrato.
+ * texto; motivo_seguro nulo, um dos motivos do contrato ou "sem_comando"
+ * (valor inicial do simulador fornecido).
  */
 #ifndef VALIDADOR_AQUISICAO_HPP
 #define VALIDADOR_AQUISICAO_HPP

@@ -376,3 +376,56 @@ Diagnóstico de aquisição (`DiagnosticoAquisicao`): `ok` (válida e recente),
 telemetria. `ausente` e `invalida` não podem gerar telemetria nova (a anterior é
 preservada): o controlador os informa na saída de erro e retorna código ≠ 0, e o
 supervisor os percebe pela idade da última telemetria válida.
+
+### 9.6. Ciclo do controlador, comandos e confirmação
+
+```bash
+make build
+./build/controlador --dados dados --uma-vez                         # um ciclo (make controlador)
+./build/controlador --dados dados --politica ligadesliga --intervalo 1  # contínuo, Ctrl+C encerra
+```
+
+Cada ciclo (`ControladorProcesso::executarCiclo`):
+
+1. Lê e valida `planta.json`. Ausente → código **1**; inválido → código **2**. Nenhum
+   arquivo é alterado e a telemetria válida anterior é preservada.
+2. Carrega `dados/controlador_estado.json` (escrito só pelo controlador). Se estiver
+   corrompido, emite um aviso, recomeça do estado inicial e reconcilia os ids com o
+   `ultimo_comando` da planta.
+3. Mesmo par sessão/ciclo → `repetido`; ciclo menor na mesma sessão → `antigo`.
+   Nos dois casos não há comando novo nem nova telemetria (código 0). Sessão
+   diferente → reinício da planta: ciclo e ids da sessão anterior são abandonados.
+4. Avalia o último comando: **confirmado** quando `ultimo_comando >= id`; **expirado**
+   quando continua pendente e `ciclo − ciclo_emissao >= 5` (mesmo prazo padrão da planta).
+5. Emite **no máximo um comando por aquisição**, somente se a aquisição não estiver
+   obsoleta e o comando anterior não estiver pendente (o controlador **aguarda a
+   confirmação**). `id = max(último id emitido, ultimo_comando) + 1`.
+6. Grava, nesta ordem, o estado, o comando e a telemetria, sempre por
+   `escreverAtomicamente` (temporário no mesmo diretório + `rename`). Falha de escrita
+   → código **3**. Se o processo cair entre o estado e o comando, o ciclo já consta
+   como processado: o comando não publicado expira e nunca há dois ids para o mesmo ciclo.
+
+Estado seguro: quando um comando não é confirmado, a planta zera os atuadores
+sozinha após 5 ciclos (`motivo_seguro`). O controlador mostra isso na telemetria
+e só emite outro comando depois que o pendente expira.
+
+Telemetria (`dados/telemetria.json`): copia da aquisição `versao`, `sessao`, `ciclo`,
+`timestamp`, `leituras`, `atuadores` (atuação **observada**), `ultimo_comando`,
+`erro_comando` e `motivo_seguro`, e acrescenta:
+
+| Campo | Significado |
+|---|---|
+| `alarmes` | lista de `{codigo, mensagem, severidade}` (vazia se não houver) |
+| `diagnostico` | `ok` ou `obsoleta` |
+| `idade_s`, `prazo_obsolescencia_s` | idade da aquisição ao ser processada e prazo usado |
+| `politica` | `proporcional` ou `ligadesliga` |
+| `comando_avaliado` | último comando antes desta aquisição, com `estado` observado (`pendente`/`confirmado`/`expirado`) |
+| `comando_emitido` | atuação **solicitada** nesta aquisição (`id`, `atuadores`, `ciclo_emissao`, `estado`), ou `null` |
+
+### 9.7. Padrões de projeto
+
+| Padrão | Problema resolvido | Classes | Testes | Alternativa mais simples |
+|---|---|---|---|---|
+| Strategy | variar a decisão de controle sem alterar aquisição, comandos e telemetria | `PoliticaControle` (interface), `ControleLigaDesliga`, `ControleProporcional`; contexto `ControladorProcesso`; criação em `criarPolitica` | `autorais_politicas.cpp`; `autorais_controlador_processo.cpp` troca a política no mesmo fluxo | um `if` no controlador; descartado porque mistura as fórmulas com o fluxo e impede testá-las isoladamente |
+| Command | dar identidade a cada solicitação de atuação e acompanhar sua confirmação, já que gravar o arquivo não prova a aplicação | `ComandoAtuacao` (id, sessão, atuação, ciclo de emissão, estado), `GerenciadorComando` (emite, confirma, expira), `PublicadorComando` | `autorais_comando_atuacao.cpp`, `autorais_gerenciador_comando.cpp`, `autorais_controlador_processo.cpp`, `tests/autorais_integracao_controlador.py` | gravar só os percentuais com um contador; descartado porque perde a associação id ↔ confirmação ↔ expiração e não sobrevive a reinícios |
+| Repository | isolar a persistência do estado do controlador entre execuções `--uma-vez` | `ArmazenamentoEstado` (carregar/salvar `EstadoControlador`), `ConversorJson` | `autorais_armazenamento_estado.cpp` | ler e gravar o JSON dentro do `ControladorProcesso`; descartado porque acopla o fluxo ao formato do arquivo |
