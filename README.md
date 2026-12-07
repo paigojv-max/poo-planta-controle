@@ -345,26 +345,25 @@ Medição da etapa 03 (código autoral):
 - Comandos de operador pela tela e TCP não foram implementados (extensões opcionais).
 - O `--uma-vez` depende do relógio do sistema: relógios da planta e do controlador
   muito diferentes afetam o diagnóstico de obsolescência.
-- A CI só reconhece as branches `projeto/NN-*` e `main`. As branches desta entrega
-  (`feat/*`, `docs/*`) precisam ser integradas por PRs a partir de branches
-  `projeto/NN-*` para que a CI execute a etapa correta.
+- A CI só reconhece cinco nomes exatos de branch (`projeto/00-ambiente`,
+  `projeto/01-aquisicao`, `projeto/02-controle`, `projeto/03-supervisor`,
+  `projeto/04-entrega`) e `main`. A aquisição só cumpre o contrato da etapa 01
+  junto com a escrita da telemetria, por isso não há branch `projeto/01-aquisicao`:
+  a etapa 01 é coberta pela `projeto/02-controle` (ETAPA 02 é cumulativa).
 
 ## 14. Divisão de trabalho e contribuições
 
-> **A preencher pela dupla.** O histórico atual (`git shortlog -sn`) mostra commits
-> de `JVGP` (estrutura de classes, ErroControlador e as implementações destas
-> branches, feitas com o Claude Code conforme o AI_LOG) e de `paigojv-max` (merges
-> das PRs de documentação e estrutura). Registre aqui o fork de entrega, quem
-> implementou e revisou cada parte, os links das PRs e das revisões cruzadas, e como
-> as contribuições dos dois integrantes foram reunidas.
+Integrante único: João Vitor Gomes Paixão — implementação, testes e documentação.
 
-| Parte | Responsável | Revisor | PR |
-|---|---|---|---|
-| aquisição C++ | | | |
-| políticas e comandos | | | |
-| alarmes e telemetria | | | |
-| supervisório e histórico | | | |
-| documentação e testes | | | |
+Fork de entrega: `paigojv-max/poo-planta-controle`. As funcionalidades foram
+desenvolvidas em branches encadeadas, cada uma partindo da anterior:
+
+| Branch | Etapa da CI | Conteúdo |
+|---|---|---|
+| `projeto/00-ambiente` | 00 | aquisição, políticas de controle e alarmes do controlador |
+| `projeto/02-controle` | 02 | comandos, confirmação, telemetria e ciclo completo do controlador |
+| `projeto/03-supervisor` | 03 | tela do supervisório, histórico SQLite e exportação CSV |
+| `projeto/04-entrega` | 03 | README de entrega, UML e acompanhamento |
 
 ## 15. Uso de IA
 

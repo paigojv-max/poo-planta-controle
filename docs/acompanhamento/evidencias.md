@@ -226,6 +226,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; revisão do README; os testes citados passam.
 - Arquivos/commits: README.md §9; branch feat/controlador-escrita.
 - Observações/lacunas: nenhuma.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado por revisão do README; a evidência não nomeia o teste que cobre a documentação dos padrões.
 
 ## [OBR-10.1] Testes autorais C++ dos objetos criados, ligados ao make test
 
@@ -266,6 +267,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela` (valor publicado pelo controlador aparece na tabela com %), `test_tabela_series_e_texto_do_comando`; o original `test_apresenta_leitura_do_controlador` passa.
 - Arquivos/commits: supervisor/interface/componentes.py, tests/autorais_supervisor_tela.py; branch feat/supervisor-tela.
 - Observações/lacunas: capturas de tela serão feitas na demonstração.
+- Revisão 2026-12-07: rebaixado de validado para implementado; a captura da tela (evidência esperada) ainda não existe.
 
 ## [OBR-08.2] Tela mostra atuação observada
 
@@ -378,6 +380,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_csv_tem_exatamente_os_registros_consultados`, `test_csv_vazio_e_texto_com_virgula`; a tela mostra o botão `Exportar CSV`.
 - Arquivos/commits: supervisor/exportador_csv.py, supervisor/interface/componentes.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
 - Observações/lacunas: arquivo exportado de exemplo será gerado na demonstração.
+- Revisão 2026-12-07: rebaixado de validado para implementado; o arquivo CSV exportado de exemplo (evidência esperada) ainda não existe.
 
 ## [OBR-09.5] Histórico permanece após reiniciar a tela
 
@@ -386,6 +389,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_reexecutar_e_reiniciar_a_tela_preserva_sem_duplicar`.
 - Arquivos/commits: supervisor/app.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
 - Observações/lacunas: captura antes/depois do reinício na demonstração.
+- Revisão 2026-12-07: rebaixado de validado para implementado; a captura antes e depois do reinício (evidência esperada) ainda não existe.
 
 ## [OBR-10.8] Testes autorais: persistência e consulta em SQLite sem duplicar
 
@@ -402,6 +406,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; 57 testes: 12 da planta, 5 do controlador, 2 do supervisor e 38 autorais Python, além de 17 executáveis C++.
 - Arquivos/commits: ETAPA_ATUAL, tests/; branch feat/supervisor-historico.
 - Observações/lacunas: o link da CI do commit final depende de push (não realizado nesta tarefa).
+- Revisão 2026-12-07: rebaixado de validado para implementado; o link da CI do commit final (evidência esperada) ainda não existe.
 
 ## [OBR-01.1] Planta, controlador C++ e supervisório rodam em processos separados
 
@@ -410,6 +415,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: execução manual em diretório temporário: planta com 12 passos e intervalo 0,5 s, controlador com intervalo 0,25 s e Streamlit headless (`/_stcore/health` → `ok`). O controlador começou com `[ausente]`, recuperou-se, emitiu 12 comandos e a planta confirmou até `ack=11` com nível ≈ 59,9 %. Em `dados/` ficaram só planta.json, comando_planta.json, controlador_estado.json e telemetria.json.
 - Arquivos/commits: README.md §3; branch docs/readme-entrega.
 - Observações/lacunas: capturas da execução serão feitas na demonstração.
+- Revisão 2026-12-07: rebaixado de validado para implementado; sem teste nomeado; a execução manual não teve a saída dos três comandos registrada (evidência esperada) e as capturas ainda não existem.
 
 ## [OBR-02.3] Cenário documentado: problema, grandezas, unidades, atuadores, objetivo, estados, alarmes e limites
 
@@ -418,6 +424,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: revisão do README.
 - Arquivos/commits: README.md §1; branch docs/readme-entrega.
 - Observações/lacunas: nenhuma.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado só por revisão do README; sem teste nomeado, comando e resultado.
 
 ## [OBR-06.8] Prazo de dados antigos e recuperação documentados no README
 
@@ -426,6 +433,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: revisão do README; o comportamento descrito é verificado pelos testes de ControladorProcesso, integração e tela.
 - Arquivos/commits: README.md §6, §11; branch docs/readme-entrega.
 - Observações/lacunas: nenhuma.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado por revisão do README; sem teste nomeado, comando e resultado próprios.
 
 ## [OBR-10.13] Matriz de testes no README
 
@@ -434,6 +442,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: revisão do README; os testes citados passam em `make test` (ETAPA 03).
 - Arquivos/commits: README.md §12.1; branch docs/readme-entrega.
 - Observações/lacunas: nenhuma.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado por revisão do README; sem teste nomeado e resultado próprios.
 
 ## [OBR-10.14] Diagrama UML de classes
 
@@ -442,6 +451,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: revisão do diagrama contra os cabeçalhos e módulos.
 - Arquivos/commits: docs/UML.md; branch docs/readme-entrega.
 - Observações/lacunas: nenhuma.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado por revisão do diagrama contra o código; sem teste nomeado, comando e resultado.
 
 ## [OBR-10.11] make cobertura gera relatórios C++ e Python
 
@@ -458,6 +468,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: revisão do relatório e do README.
 - Arquivos/commits: README.md §12.1, §12.2; branch docs/readme-entrega.
 - Observações/lacunas: nenhuma.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado só por revisão do relatório e do README; sem teste nomeado, comando e resultado.
 
 ## [OBR-10.16] AI_LOG.md preenchido (ou registro de não uso)
 
@@ -466,3 +477,20 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: revisão do AI_LOG.md.
 - Arquivos/commits: AI_LOG.md; branch docs/readme-entrega.
 - Observações/lacunas: cada integrante deve revisar e completar com o próprio uso.
+- Revisão 2026-12-07: rebaixado de validado para implementado; comprovado só por revisão do AI_LOG.md; sem teste nomeado, comando e resultado.
+
+## [OBR-10.15] README final completo
+
+- Data: 2026-12-07
+- Critérios comprovados: os comandos do README (§2, §3 e §12) foram executados num clone limpo da branch `projeto/04-entrega` (commit 6ddf32b), em pasta temporária fora do repositório e com um `.venv` novo: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements-dev.txt`, `make test PYTHON=.venv/bin/python`, `make cobertura PYTHON=.venv/bin/python`, `make planta`, `./build/controlador --dados dados`, `POO_DADOS=dados make supervisor PYTHON=.venv/bin/python`, `make controlador`, `./build/controlador --ajuda` e `--politica ligadesliga`.
+- Comando e resultado: `make test` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python` (57 testes); `make cobertura` -> `Resumo: PASSOU`, C++ `lines: 96.7% (650 out of 672)`, Python `TOTAL 98%`, os dois `index.html` gerados; três processos simultâneos: planta até `ciclo=14 ... ack=12`, controlador `[ok] ciclo 13 processado; comando 12 emitido`, Streamlit `/_stcore/health` -> `ok`; `make controlador` -> `[ok] ciclo 14 processado`; ciclo repetido -> `[repetido]`, código 0. Nenhum comando do README falhou; nenhuma correção de comando foi necessária.
+- Arquivos/commits: README.md; branch projeto/04-entrega.
+- Observações/lacunas: mantido como implementado: a cobertura de todos os tópicos exigidos foi conferida por revisão (sem teste nomeado) e a seção de divisão de trabalho depende da confirmação do docente sobre trabalho individual (OBR-10.17).
+
+## [OBR-10.17] Histórico de contribuição dos dois integrantes
+
+- Data: 2026-12-07
+- Critérios comprovados: nenhum. O projeto tem um único integrante (João Vitor Gomes Paixão), registrado no README §14; o enunciado prevê duplas e contribuições dos dois integrantes.
+- Comando e resultado: não se aplica.
+- Arquivos/commits: README.md §14; branch projeto/04-entrega.
+- Observações/lacunas: não validado. A exigência depende de confirmação do docente sobre o trabalho individual; a revisão cruzada também não pôde ser feita (não há colega).
