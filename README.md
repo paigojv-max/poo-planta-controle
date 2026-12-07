@@ -292,3 +292,35 @@ O esqueleto não determina sua hierarquia de classes.
 - Biblioteca JSON C++ ausente: documente sua escolha e instalação no README e CI.
 
 Consulte [o contrato completo](docs/CONTRATO.md) antes de alterar a comunicação.
+
+## 9. Decisões da equipe
+
+### 9.1. Dependência C++: JSON for Modern C++
+
+O controlador usa [nlohmann/json](https://json.nlohmann.me/) 3.11.3 (licença MIT),
+versionada como cabeçalho único em `controlador/third_party/nlohmann/json.hpp`.
+Não há instalação adicional: o `Makefile` a inclui com `-isystem controlador/third_party`
+(o `-Werror` continua valendo para o código da equipe), e a cobertura já exclui
+`controlador/third_party/`. Para atualizar, substitua o arquivo pelo `json.hpp` da
+release desejada em <https://github.com/nlohmann/json/releases>.
+
+### 9.2. Aquisição e prazo de dados antigos
+
+- `LeitorPlanta` lê `planta.json`; arquivo ausente gera erro da categoria `Ausente`
+  e JSON malformado, da categoria `Invalida` (`ErroControlador`).
+- `ValidadorAquisicao` converte o documento em `DadosPlanta` somente se todas as
+  regras do contrato forem atendidas; caso contrário, nenhuma medição é produzida.
+  Nível exige `%`, temperatura exige `C`; valores finitos em `[0,100]`; status `operando`.
+- **Prazo de obsolescência: 10 segundos** (`ConfiguracaoControle::PRAZO_OBSOLESCENCIA_PADRAO`).
+  Uma aquisição é antiga quando `agora - timestamp > 10 s` (igual a 10 s ainda é
+  aceita). Com `--intervalo 1`, isso equivale a ~10 ciclos perdidos, prazo maior
+  que o timeout de atuação da planta (5 ciclos), que conta ciclos, não segundos.
+- O instante atual vem da interface `Relogio`; os testes usam um relógio fixo.
+
+### 9.3. Cobertura neste ambiente (WSL)
+
+Com o repositório em `/mnt/c` (disco do Windows no WSL), cada subprocesso Python
+medido pelo coverage.py leva mais de 30 s, e dois testes originais da planta
+estouram o limite de 10 s em `make cobertura` (isso também ocorre sem nenhuma
+alteração da equipe). Em `make test` eles passam. Para gerar os relatórios,
+execute em uma cópia no sistema de arquivos do Linux (por exemplo `~/poo`).

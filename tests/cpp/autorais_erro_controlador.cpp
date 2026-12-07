@@ -40,6 +40,12 @@ int main() {
         verificar(copia.mensagem() == "planta.json ausente", "copia perdeu a mensagem");
         verificar(erro.mensagem() == "planta.json ausente", "original foi alterado pela copia");
 
+        // Categoria: padrao Invalida e categoria explicita preservada.
+        verificar(erro.categoria() == CategoriaErro::Invalida, "categoria padrao deve ser Invalida");
+        ErroControlador ausente{"planta.json ausente", CategoriaErro::Ausente};
+        verificar(ausente.categoria() == CategoriaErro::Ausente, "categoria Ausente perdida");
+        verificar(copia.categoria() == CategoriaErro::Invalida, "copia perdeu a categoria");
+
         std::cout << "OK: ErroControlador, mensagem e captura como std::exception\n";
         return 0;
     } catch (const std::exception& erro) {
