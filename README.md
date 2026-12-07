@@ -429,3 +429,30 @@ Telemetria (`dados/telemetria.json`): copia da aquisição `versao`, `sessao`, `
 | Strategy | variar a decisão de controle sem alterar aquisição, comandos e telemetria | `PoliticaControle` (interface), `ControleLigaDesliga`, `ControleProporcional`; contexto `ControladorProcesso`; criação em `criarPolitica` | `autorais_politicas.cpp`; `autorais_controlador_processo.cpp` troca a política no mesmo fluxo | um `if` no controlador; descartado porque mistura as fórmulas com o fluxo e impede testá-las isoladamente |
 | Command | dar identidade a cada solicitação de atuação e acompanhar sua confirmação, já que gravar o arquivo não prova a aplicação | `ComandoAtuacao` (id, sessão, atuação, ciclo de emissão, estado), `GerenciadorComando` (emite, confirma, expira), `PublicadorComando` | `autorais_comando_atuacao.cpp`, `autorais_gerenciador_comando.cpp`, `autorais_controlador_processo.cpp`, `tests/autorais_integracao_controlador.py` | gravar só os percentuais com um contador; descartado porque perde a associação id ↔ confirmação ↔ expiração e não sobrevive a reinícios |
 | Repository | isolar a persistência do estado do controlador entre execuções `--uma-vez` | `ArmazenamentoEstado` (carregar/salvar `EstadoControlador`), `ConversorJson` | `autorais_armazenamento_estado.cpp` | ler e gravar o JSON dentro do `ControladorProcesso`; descartado porque acopla o fluxo ao formato do arquivo |
+
+### 9.8. Supervisório (Streamlit)
+
+```bash
+.venv/bin/python -m pip install -r requirements-dev.txt
+POO_DADOS=dados make supervisor PYTHON=.venv/bin/python
+```
+
+O supervisor lê **somente** `telemetria.json` (diretório em `POO_DADOS`) e não
+escreve no diretório de integração. A tela se atualiza a cada 2 s (`st.fragment`)
+e mostra:
+
+- diagnóstico da aquisição: `ok`, `obsoleta` (idade > 10 s, o mesmo prazo do
+  controlador), `ausente` (aquisição indisponível) ou `invalida` (telemetria recusada);
+- idade da aquisição, calculada a partir do `timestamp` UTC;
+- tabela de leituras com tag, grandeza, valor, unidade e status, além da origem
+  (sessão, ciclo e timestamp);
+- atuação **observada** (bomba e aquecedor), último comando confirmado pela planta,
+  comando avaliado (com estado `pendente`/`confirmado`/`expirado`), comando
+  solicitado no ciclo, `erro_comando` e `motivo_seguro`;
+- alarmes ativos (crítico como erro, aviso como alerta) ou "Nenhum alarme ativo";
+- um gráfico por grandeza com o histórico da sessão atual.
+
+Organização: `LeitorTelemetria` → `ValidadorTelemetria` (mesmas regras do contrato;
+campos extras do controlador são opcionais) → `DiagnosticoAquisicao` (relógio
+injetável) → `RepositorioHistorico` → `ServicoSupervisor` → `interface/componentes.py`.
+A tela não recalcula a política: só apresenta o que o controlador publicou.

@@ -258,3 +258,91 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: ControladorProcesso ...`, `OK: ArmazenamentoEstado ...`; `test_reinicio_da_planta_reinicia_ids`, `test_arquivo_invalido_e_recuperacao`.
 - Arquivos/commits: tests/cpp/autorais_controlador_processo.cpp, tests/cpp/autorais_armazenamento_estado.cpp, tests/autorais_integracao_controlador.py; branch feat/controlador-escrita.
 - Observações/lacunas: nenhuma.
+
+## [OBR-08.1] Tela mostra leituras com unidades
+
+- Data: 2026-12-07
+- Critérios comprovados: a tabela (`st.dataframe`) mostra tag, grandeza, valor e unidade de cada leitura, alimentada só por `telemetria.json` via `ServicoSupervisor`.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela` (valor publicado pelo controlador aparece na tabela com %), `test_tabela_series_e_texto_do_comando`; o original `test_apresenta_leitura_do_controlador` passa.
+- Arquivos/commits: supervisor/interface/componentes.py, tests/autorais_supervisor_tela.py; branch feat/supervisor-tela.
+- Observações/lacunas: capturas de tela serão feitas na demonstração.
+
+## [OBR-08.2] Tela mostra atuação observada
+
+- Data: 2026-12-07
+- Critérios comprovados: métricas `Bomba (observada)` e `Aquecedor (observado)` com os percentuais de `atuadores` da telemetria.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela`.
+- Arquivos/commits: supervisor/interface/componentes.py (`mostrar_atuacao`); branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-08.3] Tela mostra confirmação do comando
+
+- Data: 2026-12-07
+- Critérios comprovados: métrica `Último comando confirmado` (= `ultimo_comando`), texto do comando avaliado com o estado (`confirmado`) e aviso com `erro_comando`/`motivo_seguro`.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela` (confirmado e métrica iguais à telemetria), `test_sem_alarmes_e_estado_seguro`.
+- Arquivos/commits: supervisor/interface/componentes.py, tests/autorais_supervisor_tela.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-08.4] Tela mostra alarmes
+
+- Data: 2026-12-07
+- Critérios comprovados: cada alarme ativo aparece (crítico como `st.error`, aviso como `st.warning`); sem alarmes aparece `Nenhum alarme ativo.`.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_alarme_e_dado_obsoleto_visiveis`, `test_sem_alarmes_e_estado_seguro`.
+- Arquivos/commits: supervisor/interface/componentes.py (`mostrar_alarmes`), tests/autorais_supervisor_tela.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-08.5] Tela mostra idade da aquisição
+
+- Data: 2026-12-07
+- Critérios comprovados: idade = agora − timestamp UTC (`DiagnosticoAquisicao`, relógio injetável); idade > 10 s gera aviso de obsolescência; fronteira testada em 10 (ok) e 10,5/11 (obsoleta).
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_idade_e_fronteira_do_prazo`, `test_alarme_e_dado_obsoleto_visiveis`.
+- Arquivos/commits: supervisor/diagnostico_aquisicao.py, tests/autorais_supervisor_servico.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-08.6] Gráficos das duas grandezas
+
+- Data: 2026-12-07
+- Critérios comprovados: dois `st.line_chart`, nível (%) e temperatura (C) por ciclo, a partir do histórico do repositório (sessão atual).
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela` (2 gráficos), `test_tabela_series_e_texto_do_comando` (séries por ciclo).
+- Arquivos/commits: supervisor/interface/componentes.py (`mostrar_graficos`, `serie_grandeza`); branch feat/supervisor-tela.
+- Observações/lacunas: nesta branch o histórico fica em memória; o SQLite entra em feat/supervisor-historico.
+
+## [OBR-08.7] Supervisório não recalcula a política nem escreve na planta
+
+- Data: 2026-12-07
+- Critérios comprovados: `supervisor/` não contém setpoints, ganhos ou cálculo de atuação; só lê `telemetria.json`. O teste compara os arquivos do diretório de integração antes e depois da tela: nada é criado ou alterado.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela`.
+- Arquivos/commits: supervisor/, tests/autorais_supervisor_tela.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-07.3] Diagnóstico de aquisição indisponível ou obsoleta
+
+- Data: 2026-12-07
+- Critérios comprovados: o diagnóstico distingue indisponível (`ausente`: sem arquivo; no controlador, código 1 sem telemetria nova) de `obsoleta` (idade > 10 s). `obsoleta` aparece na telemetria (`diagnostico` e alarme `AQUISICAO_OBSOLETA`) e na tela; `ausente`/`invalida` aparecem na tela.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `OK: ControladorProcesso ...`, `test_falhas`, `test_ausente_nao_registra`; o original `test_ausencia_e_json_invalido_sao_visiveis` passa.
+- Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, supervisor/diagnostico_aquisicao.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.9] Teste autoral de caminho completo: planta → telemetria → tela
+
+- Data: 2026-12-07
+- Critérios comprovados: semente fixa (Planta seed=3) e diretório temporário: planta → `build/controlador --uma-vez` (2 ciclos) → `telemetria.json` → AppTest; o valor de nível publicado aparece na tabela da tela.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela`.
+- Arquivos/commits: tests/autorais_supervisor_tela.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.2] Testes autorais Python dos objetos criados, ligados ao make test
+
+- Data: 2026-12-07
+- Critérios comprovados: `tests/autorais_*.py` (28 casos) importam os objetos reais (validador, leitor, diagnóstico, repositório, serviço, componentes, app) e verificam resultados; o `make test` os descobre por `unittest`.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; a saída lista `test_* (autorais_supervisor_...)` com `ok`.
+- Arquivos/commits: tests/autorais_supervisor_validacao.py, tests/autorais_supervisor_servico.py, tests/autorais_supervisor_tela.py, tests/autorais_integracao_controlador.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
+
+## [OBR-01.2] Único escritor por arquivo (planta.json, comando_planta.json, telemetria.json)
+
+- Data: 2026-12-07
+- Critérios comprovados: planta escreve só planta.json; o controlador escreve comando_planta.json, telemetria.json e o próprio controlador_estado.json (permitido pelo contrato §3), sempre por `escreverAtomicamente`; o supervisor não escreve em `dados/` (verificado) e grava o histórico fora dele (`POO_HISTORICO`).
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela` (diretório de integração inalterado).
+- Arquivos/commits: controlador/src/controle/ControladorProcesso.cpp, supervisor/configuracao.py; branch feat/supervisor-tela.
+- Observações/lacunas: nenhuma.
