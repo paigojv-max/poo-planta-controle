@@ -54,9 +54,9 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 ## [OBR-03.3] Escolha das estratégias justificada
 
 - Data: 2026-12-06
-- Critérios comprovados: a seção "9.4. Estratégias de controle (Strategy)" do README explica a motivação de cada política, a origem dos parâmetros (equilíbrio da dinâmica), quando as decisões diferem (dentro da banda), as desvantagens e a alternativa mais simples.
+- Critérios comprovados: a seção "7. Estratégias de controle (Strategy)" do README explica a motivação de cada política, a origem dos parâmetros (equilíbrio da dinâmica), quando as decisões diferem (dentro da banda), as desvantagens e a alternativa mais simples.
 - Comando e resultado: revisão do README; o exemplo citado é verificado por `tests/cpp/autorais_politicas.cpp` (`make test ETAPA=00` PASSOU).
-- Arquivos/commits: README.md §9.4; branch feat/controlador-politicas.
+- Arquivos/commits: README.md §7; branch feat/controlador-politicas.
 - Observações/lacunas: nenhuma.
 
 ## [OBR-03.4] Política testável sem Streamlit e sem números aleatórios
@@ -86,7 +86,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 ## [OBR-07.1] Alarme 1 com regra e fronteira explícitas
 
 - Data: 2026-12-06
-- Critérios comprovados: regra `nível < 20 %` → `NIVEL_BAIXO` (aviso), documentada no README §9.5. Teste abaixo (19,99 → alarma), no limite (20,0 → não alarma) e acima (20,01 → não alarma).
+- Critérios comprovados: regra `nível < 20 %` → `NIVEL_BAIXO` (aviso), documentada no README §5.1. Teste abaixo (19,99 → alarma), no limite (20,0 → não alarma) e acima (20,01 → não alarma).
 - Comando e resultado: `make test ETAPA=00` -> `OK: Alarme, AnalisadorAlarmes e DiagnosticoAquisicao, regras e fronteiras`.
 - Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, tests/cpp/autorais_alarmes.cpp; branch feat/controlador-alarmes.
 - Observações/lacunas: a presença do alarme em telemetria.json é verificada em feat/controlador-escrita. Há ainda `NIVEL_ALTO` (> 90 %), testado da mesma forma.
@@ -94,7 +94,7 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 ## [OBR-07.2] Alarme 2 com regra e fronteira explícitas
 
 - Data: 2026-12-06
-- Critérios comprovados: regra `temperatura > 60 C` → `TEMPERATURA_ALTA` (crítico), documentada no README §9.5. Teste abaixo (59,99 → não alarma), no limite (60,0 → não alarma) e acima (60,01 → alarma).
+- Critérios comprovados: regra `temperatura > 60 C` → `TEMPERATURA_ALTA` (crítico), documentada no README §5.1. Teste abaixo (59,99 → não alarma), no limite (60,0 → não alarma) e acima (60,01 → alarma).
 - Comando e resultado: `make test ETAPA=00` -> `OK: Alarme, AnalisadorAlarmes e DiagnosticoAquisicao, regras e fronteiras`.
 - Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, tests/cpp/autorais_alarmes.cpp; branch feat/controlador-alarmes.
 - Observações/lacunas: a presença do alarme em telemetria.json é verificada em feat/controlador-escrita.
@@ -206,9 +206,9 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 ## [OBR-04.1] Padrão Strategy aplicado à política
 
 - Data: 2026-12-07
-- Critérios comprovados: contexto `ControladorProcesso`, interface `PoliticaControle` e estratégias `ControleLigaDesliga`/`ControleProporcional` identificados no código e no README §9.7.
+- Critérios comprovados: contexto `ControladorProcesso`, interface `PoliticaControle` e estratégias `ControleLigaDesliga`/`ControleProporcional` identificados no código e no README §9.
 - Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; `OK: Politicas ...`, `OK: ControladorProcesso ...`.
-- Arquivos/commits: controlador/include/controle/*.hpp, README.md §9.7; branch feat/controlador-escrita.
+- Arquivos/commits: controlador/include/controle/*.hpp, README.md §9; branch feat/controlador-escrita.
 - Observações/lacunas: o diagrama UML será incluído em docs/readme-entrega.
 
 ## [OBR-04.2] Segundo padrão (Command, Repository, Observer ou outro justificado) implementado
@@ -222,9 +222,9 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 ## [OBR-04.3] Padrões explicados: problema resolvido, classes, testes e alternativa mais simples
 
 - Data: 2026-12-07
-- Critérios comprovados: README §9.7 descreve, para Strategy, Command e Repository, o problema, as classes, os testes e a alternativa mais simples (com o motivo da rejeição).
+- Critérios comprovados: README §9 descreve, para Strategy, Command e Repository, o problema, as classes, os testes e a alternativa mais simples (com o motivo da rejeição).
 - Comando e resultado: `make test ETAPA=02` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 7 casos autorais Python`; revisão do README; os testes citados passam.
-- Arquivos/commits: README.md §9.7; branch feat/controlador-escrita.
+- Arquivos/commits: README.md §9; branch feat/controlador-escrita.
 - Observações/lacunas: nenhuma.
 
 ## [OBR-10.1] Testes autorais C++ dos objetos criados, ligados ao make test
@@ -402,3 +402,67 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; 57 testes: 12 da planta, 5 do controlador, 2 do supervisor e 38 autorais Python, além de 17 executáveis C++.
 - Arquivos/commits: ETAPA_ATUAL, tests/; branch feat/supervisor-historico.
 - Observações/lacunas: o link da CI do commit final depende de push (não realizado nesta tarefa).
+
+## [OBR-01.1] Planta, controlador C++ e supervisório rodam em processos separados
+
+- Data: 2026-12-07
+- Critérios comprovados: planta (`python3 -m planta.simulador`), controlador (`build/controlador` contínuo) e supervisório (`streamlit run supervisor/app.py`) executados como três processos independentes, comunicando-se só por arquivos em `dados/`; nenhum importa ou chama o outro (o controlador é C++; o supervisório importa apenas `supervisor.*`).
+- Comando e resultado: execução manual em diretório temporário: planta com 12 passos e intervalo 0,5 s, controlador com intervalo 0,25 s e Streamlit headless (`/_stcore/health` → `ok`). O controlador começou com `[ausente]`, recuperou-se, emitiu 12 comandos e a planta confirmou até `ack=11` com nível ≈ 59,9 %. Em `dados/` ficaram só planta.json, comando_planta.json, controlador_estado.json e telemetria.json.
+- Arquivos/commits: README.md §3; branch docs/readme-entrega.
+- Observações/lacunas: capturas da execução serão feitas na demonstração.
+
+## [OBR-02.3] Cenário documentado: problema, grandezas, unidades, atuadores, objetivo, estados, alarmes e limites
+
+- Data: 2026-12-07
+- Critérios comprovados: README §1 cobre problema, grandezas, unidades, atuadores, objetivo de controle, estados, alarmes e limites da simulação; usa o tanque fornecido sem alterar o envelope.
+- Comando e resultado: revisão do README.
+- Arquivos/commits: README.md §1; branch docs/readme-entrega.
+- Observações/lacunas: nenhuma.
+
+## [OBR-06.8] Prazo de dados antigos e recuperação documentados no README
+
+- Data: 2026-12-07
+- Critérios comprovados: README §6: prazo de 10 s (fronteira inclusive), comportamento e recuperação de controlador, planta e supervisório, e aviso explícito de que o histórico não é sem perdas.
+- Comando e resultado: revisão do README; o comportamento descrito é verificado pelos testes de ControladorProcesso, integração e tela.
+- Arquivos/commits: README.md §6, §11; branch docs/readme-entrega.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.13] Matriz de testes no README
+
+- Data: 2026-12-07
+- Critérios comprovados: README §12.1 tem a matriz com objeto/método, requisito, caso (comum/fronteira/falha), resultado esperado, teste e lacuna conhecida para todos os objetos autorais, e justifica os casos que não se aplicam.
+- Comando e resultado: revisão do README; os testes citados passam em `make test` (ETAPA 03).
+- Arquivos/commits: README.md §12.1; branch docs/readme-entrega.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.14] Diagrama UML de classes
+
+- Data: 2026-12-07
+- Critérios comprovados: docs/UML.md (Mermaid) mostra as interfaces `PoliticaControle`, `Relogio` e `RepositorioHistorico`, as duas políticas, `ComandoAtuacao`/`GerenciadorComando` (Command) e os repositórios, coerentes com o código; é referenciado no README §9.
+- Comando e resultado: revisão do diagrama contra os cabeçalhos e módulos.
+- Arquivos/commits: docs/UML.md; branch docs/readme-entrega.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.11] make cobertura gera relatórios C++ e Python
+
+- Data: 2026-12-07
+- Critérios comprovados: `make cobertura` (ETAPA 03) gerou build/relatorios/cpp/index.html e build/relatorios/python/index.html, com os testes passando; nenhum código autoral foi excluído (só `third_party/`, já previsto pelo starter).
+- Comando e resultado: `make cobertura ETAPA=03` numa cópia do repositório em disco Linux: `Resumo: PASSOU`, C++ `lines: 96.7% (650 out of 672)`, `branches: 56.5%`; supervisor 98,9 % das instruções.
+- Arquivos/commits: README.md §12.2; branch docs/readme-entrega.
+- Observações/lacunas: em /mnt/c (WSL) dois testes originais da planta estouram 10 s sob instrumentação, mesmo sem alterações da equipe; documentado no README §12.2.
+
+## [OBR-10.12] Lacuna de cobertura relevante explicada
+
+- Data: 2026-12-07
+- Critérios comprovados: README §12.2 analisa o laço contínuo do main.cpp (não executado nos testes; verificado manualmente), os ramos de exceção do ConversorJson e o significado das ramificações C++ geradas pelo compilador; a matriz aponta lacunas Python (`app.py` 66–68, `componentes.py` 112–113).
+- Comando e resultado: revisão do relatório e do README.
+- Arquivos/commits: README.md §12.1, §12.2; branch docs/readme-entrega.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.16] AI_LOG.md preenchido (ou registro de não uso)
+
+- Data: 2026-12-07
+- Critérios comprovados: AI_LOG.md tem uma entrada por funcionalidade, com data, ferramenta, pedido, aceito, rejeitado, justificativa e validação.
+- Comando e resultado: revisão do AI_LOG.md.
+- Arquivos/commits: AI_LOG.md; branch docs/readme-entrega.
+- Observações/lacunas: cada integrante deve revisar e completar com o próprio uso.
