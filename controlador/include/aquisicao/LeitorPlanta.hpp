@@ -1,6 +1,7 @@
 /*
- * Responsável por ler e interpretar os dados publicados pela planta
- * no arquivo planta.json, convertendo seu conteúdo para os modelos
- * utilizados pelo controlador.
- * Não realiza a validação das regras e da consistência dos dados recebidos.
+ * Responsável por ler o arquivo planta.json e entregar seu conteúdo JSON
+ * interpretado, sem converter os campos para os modelos do controlador.
+ * Sinaliza arquivo ausente ou JSON malformado por meio de ErroControlador.
+ * A validação dos campos e a conversão para DadosPlanta são
+ * responsabilidades de ValidadorAquisicao.
  */

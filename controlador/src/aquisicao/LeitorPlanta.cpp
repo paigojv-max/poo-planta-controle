@@ -1,4 +1,4 @@
 /*
- * Implementa os procedimentos de leitura do arquivo JSON e conversão
- * de seu conteúdo para os modelos de dados do controlador.
+ * Implementa os procedimentos de leitura do arquivo planta.json
+ * e de interpretação de seu conteúdo como documento JSON.
  */

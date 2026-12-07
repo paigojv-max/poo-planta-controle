@@ -5,3 +5,10 @@
  * Garante a publicação atômica dos dados, não sendo responsável por coletar,
  * validar ou modificar as informações recebidas.
  */
+
+ /*
+ * IMPORTANTE:
+ * A publicação do conteúdo deve utilizar a função compartilhada
+ * de escrita atômica, evitando implementar seu próprio mecanismo
+ * de criação de arquivo temporário e substituição do destino.
+ */
