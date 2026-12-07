@@ -1,9 +1,13 @@
 """Ponto de partida da interface; o controlador é responsável pelas decisões."""
 
 import os
+import sys
 from pathlib import Path
 
 import streamlit as st
+
+# Permite `from supervisor...` sob `streamlit run supervisor/app.py` e AppTest.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def main():
