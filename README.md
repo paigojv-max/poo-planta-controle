@@ -324,3 +324,35 @@ medido pelo coverage.py leva mais de 30 s, e dois testes originais da planta
 estouram o limite de 10 s em `make cobertura` (isso também ocorre sem nenhuma
 alteração da equipe). Em `make test` eles passam. Para gerar os relatórios,
 execute em uma cópia no sistema de arquivos do Linux (por exemplo `~/poo`).
+
+### 9.4. Estratégias de controle (Strategy)
+
+O controlador decide por meio da interface `PoliticaControle::decidir(DadosPlanta) -> Atuadores`.
+A política é escolhida na CLI (`--politica ligadesliga|proporcional`, padrão `proporcional`)
+por `criarPolitica`, o único ponto que conhece as classes concretas.
+
+| Malha | Setpoint | Banda (liga/desliga) | Ganho (proporcional) | Base (proporcional) |
+|---|---|---|---|---|
+| nível → bomba | 60 % | ±5 % | 10 pontos de atuação por % | 33,3 % |
+| temperatura → aquecedor | 40 C | ±2 C | 10 pontos de atuação por C | 53,3 % |
+
+- **`ControleLigaDesliga` (histerese):** liga o atuador a 100 % abaixo de
+  `setpoint - banda`, desliga a 0 % acima de `setpoint + banda` e, dentro da banda
+  (limites inclusive), mantém o estado **observado** na planta (`atuadores` > 0 é
+  ligado). Justificativa: é o controle mais simples de bombas e resistências reais,
+  e a banda evita chaveamento a cada ruído. Usar a atuação observada como memória
+  dispensa estado próprio e funciona entre execuções `--uma-vez`. Desvantagem: o
+  nível oscila dentro da banda.
+- **`ControleProporcional`:** `saturar(base + ganho × (setpoint − medido), 0, 100)`.
+  Justificativa: modula a potência e reduz a oscilação perto do setpoint. A base
+  vem do equilíbrio da dinâmica da planta: a bomba repõe até 3 pontos/ciclo e o
+  consumo retira 1 (33,3 %); o aquecedor equilibra o relaxamento de 4 % em torno de
+  20 C a 40 C com 53,3 %. Sem a base, um P puro estabilizaria longe do setpoint.
+  Desvantagem: sem integral, ruído e erro de modelo deixam um desvio residual.
+- **Quando diferem:** dentro da banda do liga/desliga. Exemplo testado
+  (`tests/cpp/autorais_politicas.cpp`): nível 57 % e temperatura 41 C com atuadores
+  desligados → liga/desliga mantém (0, 0); proporcional (base 30/50, ganhos 10/5)
+  devolve (60, 45).
+- **Alternativa mais simples:** um `if` no controlador escolhendo a fórmula. A
+  interface foi preferida porque cada política é testada isoladamente, sem arquivos
+  nem relógio, e acrescentar uma terceira (por exemplo PI) não altera o controlador.

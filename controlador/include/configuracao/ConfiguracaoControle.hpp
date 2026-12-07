@@ -1,5 +1,6 @@
 /*
- * Reúne os parâmetros locais do controlador. Nesta etapa: o prazo de
+ * Reúne os parâmetros locais do controlador: setpoints, faixas e ganhos das
+ * duas malhas (nível/bomba e temperatura/aquecedor) e o prazo de
  * obsolescência da aquisição, em segundos (diferente do timeout de atuação,
  * que conta ciclos). Valores inválidos são recusados, preservando o anterior.
  * Esta classe apenas armazena e fornece esses valores, não sendo responsável
@@ -10,12 +11,32 @@
 
 #include <cstdint>
 
+/**
+ * @resumo Parâmetros de uma malha grandeza -> atuador.
+ *
+ * - setpoint: valor desejado da grandeza, em [0,100].
+ * - banda: meia-largura da histerese do liga/desliga (>= 0).
+ * - ganho: pontos percentuais de atuação por unidade de erro (> 0), usado pelo proporcional.
+ * - base: atuação quando o erro é zero (alimentação direta, em [0,100]); compensa
+ *   a perda natural da planta, para que o proporcional não estabilize longe do setpoint.
+ */
+struct ParametrosMalha {
+    double setpoint;
+    double banda;
+    double ganho;
+    double base;
+};
+
 class ConfiguracaoControle {
 public:
     /** Prazo padrão: 10 s, equivalente a 10 ciclos da planta com --intervalo 1. */
     static constexpr int PRAZO_OBSOLESCENCIA_PADRAO = 10;
 
-    /** @resumo Cria a configuração com os valores padrão documentados. */
+    /**
+     * @resumo Cria a configuração com os valores padrão documentados no README:
+     *         nível 60 % (banda 5, ganho 10, base 33.3) e temperatura 40 C
+     *         (banda 2, ganho 10, base 53.3).
+     */
     ConfiguracaoControle();
 
     /**
@@ -36,8 +57,27 @@ public:
      */
     bool obsoleta(std::int64_t idadeSegundos) const noexcept;
 
+    /**
+     * @resumo Substitui os parâmetros da malha de nível (bomba).
+     * @parametro malha Parâmetros validados conforme ParametrosMalha.
+     * @excecao ErroControlador (Invalida) se algum valor for inválido; a malha anterior é mantida.
+     */
+    void definirMalhaNivel(const ParametrosMalha& malha);
+
+    /**
+     * @resumo Substitui os parâmetros da malha de temperatura (aquecedor).
+     * @parametro malha Parâmetros validados conforme ParametrosMalha.
+     * @excecao ErroControlador (Invalida) se algum valor for inválido; a malha anterior é mantida.
+     */
+    void definirMalhaTemperatura(const ParametrosMalha& malha);
+
+    const ParametrosMalha& malhaNivel() const noexcept;
+    const ParametrosMalha& malhaTemperatura() const noexcept;
+
 private:
     int prazoObsolescencia_;
+    ParametrosMalha malhaNivel_;
+    ParametrosMalha malhaTemperatura_;
 };
 
 #endif

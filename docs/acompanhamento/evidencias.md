@@ -42,3 +42,43 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=00` -> `OK: ValidadorAquisicao, conversao, fronteiras e recusas`.
 - Arquivos/commits: controlador/src/aquisicao/ValidadorAquisicao.cpp, tests/cpp/autorais_validador_aquisicao.cpp; branch feat/controlador-aquisicao.
 - Observações/lacunas: o exemplo de telemetria com as duas grandezas será anexado quando o controlador publicar telemetria.json (feat/controlador-escrita).
+
+## [OBR-03.2] Duas estratégias com comportamento distinto
+
+- Data: 2026-12-06
+- Critérios comprovados: para a mesma entrada (nível 57 %, temperatura 41 C, atuadores desligados), `ControleLigaDesliga` devolve (0, 0) por estar dentro da banda e `ControleProporcional` devolve (60, 45). A diferença está no algoritmo (histerese com memória da atuação observada × saída contínua saturada), não no nome.
+- Comando e resultado: `make test ETAPA=00` -> `OK: Politicas liga/desliga e proporcional, decisoes distintas e fronteiras`.
+- Arquivos/commits: controlador/src/controle/ControleLigaDesliga.cpp, controlador/src/controle/ControleProporcional.cpp, tests/cpp/autorais_politicas.cpp; branch feat/controlador-politicas.
+- Observações/lacunas: nenhuma.
+
+## [OBR-03.3] Escolha das estratégias justificada
+
+- Data: 2026-12-06
+- Critérios comprovados: a seção "9.4. Estratégias de controle (Strategy)" do README explica a motivação de cada política, a origem dos parâmetros (equilíbrio da dinâmica), quando as decisões diferem (dentro da banda), as desvantagens e a alternativa mais simples.
+- Comando e resultado: revisão do README; o exemplo citado é verificado por `tests/cpp/autorais_politicas.cpp` (`make test ETAPA=00` PASSOU).
+- Arquivos/commits: README.md §9.4; branch feat/controlador-politicas.
+- Observações/lacunas: nenhuma.
+
+## [OBR-03.4] Política testável sem Streamlit e sem números aleatórios
+
+- Data: 2026-12-06
+- Critérios comprovados: `tests/cpp/autorais_politicas.cpp` usa apenas valores fixos (nível, temperatura e atuação escolhidos) e uma `ConfiguracaoControle` montada no teste; não abre Streamlit, não lê arquivos e não sorteia números.
+- Comando e resultado: `make test ETAPA=00` -> `OK: Politicas liga/desliga e proporcional, decisoes distintas e fronteiras`.
+- Arquivos/commits: tests/cpp/autorais_politicas.cpp, tests/cpp/dados_teste.hpp; branch feat/controlador-politicas.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.3] Testes autorais: políticas com entradas conhecidas e decisões diferentes
+
+- Data: 2026-12-06
+- Critérios comprovados: cada política tem caso comum (erro zero devolve a base; abaixo da banda liga), fronteira (limites exatos da banda mantêm o estado; saída exatamente 0 e 100; saturação) e falha (aquisição sem temperatura é recusada; nome de política desconhecido é recusado). Estado preservado: a política copia a configuração e não muda se a configuração original for alterada depois; o proporcional não depende da atuação observada.
+- Comando e resultado: `make test ETAPA=00` -> `OK: Politicas liga/desliga e proporcional, decisoes distintas e fronteiras`.
+- Arquivos/commits: tests/cpp/autorais_politicas.cpp; branch feat/controlador-politicas.
+- Observações/lacunas: a linha da matriz do README será escrita em docs/readme-entrega.
+
+## [OBR-10.4] Testes autorais: limites da faixa de controle e preservação de estado
+
+- Data: 2026-12-06
+- Critérios comprovados: valores de fronteira escolhidos e não sorteados: banda 55/65 e 38/42 (inclusive) e logo além deles (54,9/65,1 e 37,9/42,1); saída exatamente 0 e 100 e saturação; medições 0 e 100. `ConfiguracaoControle` aceita setpoint/base 0 e 100 e banda 0, recusa -0,1, 100,1, ganho 0, NaN e infinito e preserva a malha anterior após a recusa.
+- Comando e resultado: `make test ETAPA=00` -> `OK: Politicas ...` e `OK: ConfiguracaoControle, prazo de obsolescencia, malhas e fronteiras`.
+- Arquivos/commits: tests/cpp/autorais_politicas.cpp, tests/cpp/autorais_configuracao.cpp; branch feat/controlador-politicas.
+- Observações/lacunas: nenhuma.
