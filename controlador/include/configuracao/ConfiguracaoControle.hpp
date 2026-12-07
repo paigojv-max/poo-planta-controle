@@ -1,6 +1,6 @@
 /*
  * Reúne os parâmetros locais do controlador: setpoints, faixas e ganhos das
- * duas malhas (nível/bomba e temperatura/aquecedor) e o prazo de
+ * duas malhas (nível/bomba e temperatura/aquecedor), limites dos alarmes e o prazo de
  * obsolescência da aquisição, em segundos (diferente do timeout de atuação,
  * que conta ciclos). Valores inválidos são recusados, preservando o anterior.
  * Esta classe apenas armazena e fornece esses valores, não sendo responsável
@@ -25,6 +25,20 @@ struct ParametrosMalha {
     double banda;
     double ganho;
     double base;
+};
+
+/**
+ * @resumo Limites dos alarmes de processo. Regra de fronteira: o alarme só
+ *         dispara quando o valor ultrapassa estritamente o limite.
+ *
+ * - nivelBaixo: NIVEL_BAIXO se nível < nivelBaixo (risco de a bomba operar a seco).
+ * - nivelAlto: NIVEL_ALTO se nível > nivelAlto (risco de transbordar).
+ * - temperaturaAlta: TEMPERATURA_ALTA se temperatura > temperaturaAlta (superaquecimento).
+ */
+struct LimitesAlarme {
+    double nivelBaixo;
+    double nivelAlto;
+    double temperaturaAlta;
 };
 
 class ConfiguracaoControle {
@@ -71,6 +85,16 @@ public:
      */
     void definirMalhaTemperatura(const ParametrosMalha& malha);
 
+    /**
+     * @resumo Substitui os limites dos alarmes.
+     * @parametro limites Valores em [0,100], com nivelBaixo < nivelAlto.
+     * @excecao ErroControlador (Invalida) se inválidos; os limites anteriores são mantidos.
+     */
+    void definirLimitesAlarme(const LimitesAlarme& limites);
+
+    /** @retorno Limites padrão (20 %, 90 %, 60 C) ou os definidos. */
+    const LimitesAlarme& limitesAlarme() const noexcept;
+
     const ParametrosMalha& malhaNivel() const noexcept;
     const ParametrosMalha& malhaTemperatura() const noexcept;
 
@@ -78,6 +102,7 @@ private:
     int prazoObsolescencia_;
     ParametrosMalha malhaNivel_;
     ParametrosMalha malhaTemperatura_;
+    LimitesAlarme limitesAlarme_;
 };
 
 #endif

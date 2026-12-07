@@ -356,3 +356,23 @@ por `criarPolitica`, o único ponto que conhece as classes concretas.
 - **Alternativa mais simples:** um `if` no controlador escolhendo a fórmula. A
   interface foi preferida porque cada política é testada isoladamente, sem arquivos
   nem relógio, e acrescentar uma terceira (por exemplo PI) não altera o controlador.
+
+### 9.5. Alarmes e diagnóstico de aquisição
+
+Regra de fronteira comum: o alarme só dispara quando o valor **ultrapassa
+estritamente** o limite; o valor igual ao limite é normal. Limites em
+`ConfiguracaoControle::limitesAlarme()` (`LimitesAlarme`).
+
+| Código | Regra | Severidade | Motivo |
+|---|---|---|---|
+| `NIVEL_BAIXO` | nível < 20 % | aviso | bomba perto de operar a seco |
+| `NIVEL_ALTO` | nível > 90 % | crítico | risco de transbordar |
+| `TEMPERATURA_ALTA` | temperatura > 60 C | crítico | superaquecimento |
+| `AQUISICAO_OBSOLETA` | idade > 10 s | aviso | a medição não representa o estado atual |
+
+Diagnóstico de aquisição (`DiagnosticoAquisicao`): `ok` (válida e recente),
+`obsoleta` (válida, idade acima do prazo), `ausente` (`planta.json` não existe) e
+`invalida` (malformada ou fora do contrato). `ok` e `obsoleta` vão para a
+telemetria. `ausente` e `invalida` não podem gerar telemetria nova (a anterior é
+preservada): o controlador os informa na saída de erro e retorna código ≠ 0, e o
+supervisor os percebe pela idade da última telemetria válida.

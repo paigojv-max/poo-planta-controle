@@ -82,3 +82,19 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=00` -> `OK: Politicas ...` e `OK: ConfiguracaoControle, prazo de obsolescencia, malhas e fronteiras`.
 - Arquivos/commits: tests/cpp/autorais_politicas.cpp, tests/cpp/autorais_configuracao.cpp; branch feat/controlador-politicas.
 - Observações/lacunas: nenhuma.
+
+## [OBR-07.1] Alarme 1 com regra e fronteira explícitas
+
+- Data: 2026-12-06
+- Critérios comprovados: regra `nível < 20 %` → `NIVEL_BAIXO` (aviso), documentada no README §9.5. Teste abaixo (19,99 → alarma), no limite (20,0 → não alarma) e acima (20,01 → não alarma).
+- Comando e resultado: `make test ETAPA=00` -> `OK: Alarme, AnalisadorAlarmes e DiagnosticoAquisicao, regras e fronteiras`.
+- Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, tests/cpp/autorais_alarmes.cpp; branch feat/controlador-alarmes.
+- Observações/lacunas: a presença do alarme em telemetria.json é verificada em feat/controlador-escrita. Há ainda `NIVEL_ALTO` (> 90 %), testado da mesma forma.
+
+## [OBR-07.2] Alarme 2 com regra e fronteira explícitas
+
+- Data: 2026-12-06
+- Critérios comprovados: regra `temperatura > 60 C` → `TEMPERATURA_ALTA` (crítico), documentada no README §9.5. Teste abaixo (59,99 → não alarma), no limite (60,0 → não alarma) e acima (60,01 → alarma).
+- Comando e resultado: `make test ETAPA=00` -> `OK: Alarme, AnalisadorAlarmes e DiagnosticoAquisicao, regras e fronteiras`.
+- Arquivos/commits: controlador/src/monitoramento/AnalisadorAlarmes.cpp, tests/cpp/autorais_alarmes.cpp; branch feat/controlador-alarmes.
+- Observações/lacunas: a presença do alarme em telemetria.json é verificada em feat/controlador-escrita.

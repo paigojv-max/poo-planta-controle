@@ -29,7 +29,8 @@ ConfiguracaoControle::ConfiguracaoControle()
       // Base 33.3: a bomba repõe 3 pontos/ciclo a 100 %, e o consumo retira 1 ponto/ciclo.
       malhaNivel_{60.0, 5.0, 10.0, 33.3},
       // Base 53.3: equilíbrio de 1.5*a/100 = 0.04*(40-20) para manter 40 C.
-      malhaTemperatura_{40.0, 2.0, 10.0, 53.3} {}
+      malhaTemperatura_{40.0, 2.0, 10.0, 53.3},
+      limitesAlarme_{20.0, 90.0, 60.0} {}
 
 void ConfiguracaoControle::definirPrazoObsolescencia(int segundos) {
     if (segundos <= 0) {
@@ -55,6 +56,16 @@ void ConfiguracaoControle::definirMalhaTemperatura(const ParametrosMalha& malha)
     validarMalha(malha, "temperatura");
     malhaTemperatura_ = malha;
 }
+
+void ConfiguracaoControle::definirLimitesAlarme(const LimitesAlarme& limites) {
+    if (!percentual(limites.nivelBaixo) || !percentual(limites.nivelAlto) ||
+        !percentual(limites.temperaturaAlta) || !(limites.nivelBaixo < limites.nivelAlto)) {
+        throw ErroControlador("limites de alarme invalidos");
+    }
+    limitesAlarme_ = limites;
+}
+
+const LimitesAlarme& ConfiguracaoControle::limitesAlarme() const noexcept { return limitesAlarme_; }
 
 const ParametrosMalha& ConfiguracaoControle::malhaNivel() const noexcept { return malhaNivel_; }
 const ParametrosMalha& ConfiguracaoControle::malhaTemperatura() const noexcept { return malhaTemperatura_; }

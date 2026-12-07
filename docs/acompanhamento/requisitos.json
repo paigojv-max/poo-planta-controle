@@ -102,13 +102,13 @@
      "criterios": ["valor do prazo definido", "descreve como cada processo recupera a comunicação", "não afirma histórico sem perdas"],
      "evidencias_esperadas": ["seção do README"]},
 
-    {"id": "OBR-07.1", "secao": "4.7", "titulo": "Alarme 1 com regra e fronteira explícitas", "grupo": "obrigatorio", "estado": "nao_iniciado",
+    {"id": "OBR-07.1", "secao": "4.7", "titulo": "Alarme 1 com regra e fronteira explícitas", "grupo": "obrigatorio", "estado": "validado",
      "criterios": ["regra e limite documentados", "teste abaixo, no limite e acima do limite"],
      "evidencias_esperadas": ["testes de fronteira", "alarme visível na telemetria"]},
-    {"id": "OBR-07.2", "secao": "4.7", "titulo": "Alarme 2 com regra e fronteira explícitas", "grupo": "obrigatorio", "estado": "nao_iniciado",
+    {"id": "OBR-07.2", "secao": "4.7", "titulo": "Alarme 2 com regra e fronteira explícitas", "grupo": "obrigatorio", "estado": "validado",
      "criterios": ["regra e limite documentados", "teste abaixo, no limite e acima do limite"],
      "evidencias_esperadas": ["testes de fronteira", "alarme visível na telemetria"]},
-    {"id": "OBR-07.3", "secao": "4.7", "titulo": "Diagnóstico de aquisição indisponível ou obsoleta", "grupo": "obrigatorio", "estado": "nao_iniciado",
+    {"id": "OBR-07.3", "secao": "4.7", "titulo": "Diagnóstico de aquisição indisponível ou obsoleta", "grupo": "obrigatorio", "estado": "implementado",
      "criterios": ["distingue indisponível de obsoleta", "aparece na telemetria"],
      "evidencias_esperadas": ["teste de cada diagnóstico"]},
 

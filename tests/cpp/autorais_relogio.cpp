@@ -1,17 +1,7 @@
 #include "ajuda_teste.hpp"
+#include "relogio_teste.hpp"
 #include "tempo/Relogio.hpp"
 #include "tempo/RelogioSistema.hpp"
-
-namespace {
-// Relógio controlado: é o que os testes de regra devem usar.
-class RelogioFixo : public Relogio {
-public:
-    explicit RelogioFixo(std::int64_t agora) : agora_(agora) {}
-    std::int64_t agoraEpoch() const override { return agora_; }
-private:
-    std::int64_t agora_;
-};
-}  // namespace
 
 int main() {
     return executar("Relogio, substituicao polimorfica e RelogioSistema", [] {
