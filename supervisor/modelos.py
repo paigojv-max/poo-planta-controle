@@ -64,6 +64,31 @@ class RegistroTelemetria:
     comando_avaliado: Optional[ComandoTelemetria] = None
     comando_emitido: Optional[ComandoTelemetria] = None
 
+    def para_documento(self):
+        """Reconstrói o JSON da telemetria (formato do contrato e extensões).
+
+        Usado para persistir o registro e relê-lo com ValidadorTelemetria.
+
+        Retorno:
+            Dicionário serializável em JSON.
+        """
+        def comando(c):
+            return None if c is None else {"id": c.id, "atuadores": {"bomba": c.bomba, "aquecedor": c.aquecedor},
+                                           "ciclo_emissao": c.ciclo_emissao, "estado": c.estado}
+
+        return {
+            "versao": 1, "sessao": self.sessao, "ciclo": self.ciclo, "timestamp": self.timestamp,
+            "leituras": [{"tag": l.tag, "tipo": l.tipo, "valor": l.valor, "unidade": l.unidade, "status": l.status}
+                         for l in self.leituras],
+            "atuadores": {"bomba": self.bomba, "aquecedor": self.aquecedor},
+            "ultimo_comando": self.ultimo_comando, "erro_comando": self.erro_comando,
+            "motivo_seguro": self.motivo_seguro,
+            "alarmes": [{"codigo": a.codigo, "mensagem": a.mensagem, "severidade": a.severidade}
+                        for a in self.alarmes],
+            "diagnostico": self.diagnostico_controlador, "politica": self.politica,
+            "comando_avaliado": comando(self.comando_avaliado), "comando_emitido": comando(self.comando_emitido),
+        }
+
     def leitura(self, tipo):
         """Busca a leitura de uma grandeza.
 

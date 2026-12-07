@@ -346,3 +346,59 @@ Modelo (o bloco abaixo é ignorado pela ferramenta):
 - Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 28 casos autorais Python`; `test_caminho_completo_ate_a_tela` (diretório de integração inalterado).
 - Arquivos/commits: controlador/src/controle/ControladorProcesso.cpp, supervisor/configuracao.py; branch feat/supervisor-tela.
 - Observações/lacunas: nenhuma.
+
+## [OBR-09.1] Histórico persistido em SQLite
+
+- Data: 2026-12-07
+- Critérios comprovados: `RepositorioHistoricoSqlite` cria o banco (e o diretório) e é consultável sem a tela, inclusive por SQL direto.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_cria_banco_e_deduplica_por_sessao_ciclo`, `test_persiste_entre_instancias_e_consultavel_por_sql`.
+- Arquivos/commits: supervisor/repositorio_sqlite.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
+- Observações/lacunas: nenhuma.
+
+## [OBR-09.2] Deduplicação por sessão/ciclo
+
+- Data: 2026-12-07
+- Critérios comprovados: mesma sessão/ciclo gravada duas vezes (inclusive com outro timestamp) resulta em um registro; mesmo ciclo em sessão diferente e ciclos diferentes no mesmo segundo são registros distintos (`UNIQUE(sessao, ciclo)`).
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_cria_banco_e_deduplica_por_sessao_ciclo` (contagem 3).
+- Arquivos/commits: supervisor/repositorio_sqlite.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
+- Observações/lacunas: nenhuma.
+
+## [OBR-09.3] Atualizar a tela não duplica registros
+
+- Data: 2026-12-07
+- Critérios comprovados: cinco atualizações do serviço com a mesma telemetria mantêm 1 registro; várias execuções do script Streamlit (AppTest) com a mesma telemetria mantêm a contagem.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_atualizacoes_repetidas_nao_duplicam`, `test_reexecutar_e_reiniciar_a_tela_preserva_sem_duplicar`.
+- Arquivos/commits: supervisor/servico_supervisor.py, supervisor/app.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
+- Observações/lacunas: nenhuma.
+
+## [OBR-09.4] Exportação CSV com os dados consultados
+
+- Data: 2026-12-07
+- Critérios comprovados: `ExportadorCsv.gerar` usa as mesmas linhas (`ExportadorCsv.linhas`) da tabela exibida; cabeçalho com unidades (`nivel_pct`, `temperatura_C`, ...); vírgulas e aspas escapadas; CSV vazio tem só o cabeçalho.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_csv_tem_exatamente_os_registros_consultados`, `test_csv_vazio_e_texto_com_virgula`; a tela mostra o botão `Exportar CSV`.
+- Arquivos/commits: supervisor/exportador_csv.py, supervisor/interface/componentes.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
+- Observações/lacunas: arquivo exportado de exemplo será gerado na demonstração.
+
+## [OBR-09.5] Histórico permanece após reiniciar a tela
+
+- Data: 2026-12-07
+- Critérios comprovados: uma nova instância do app (AppTest) com o mesmo banco mostra os ciclos 1 e 2 registrados pela instância anterior, sem duplicar.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `test_reexecutar_e_reiniciar_a_tela_preserva_sem_duplicar`.
+- Arquivos/commits: supervisor/app.py, tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
+- Observações/lacunas: captura antes/depois do reinício na demonstração.
+
+## [OBR-10.8] Testes autorais: persistência e consulta em SQLite sem duplicar
+
+- Data: 2026-12-07
+- Critérios comprovados: banco temporário: inserção repetida devolve False, consulta devolve o registro idêntico ao original, ordem e limite corretos, persistência entre instâncias e erro de persistência para registro corrompido ou arquivo que não é banco.
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; `TestRepositorioHistoricoSqlite` (4 casos).
+- Arquivos/commits: tests/autorais_supervisor_historico.py; branch feat/supervisor-historico.
+- Observações/lacunas: nenhuma.
+
+## [OBR-10.10] make test passa na etapa final com ETAPA=03
+
+- Data: 2026-12-07
+- Critérios comprovados: `make test` com `ETAPA_ATUAL=03` termina com PASSOU, incluindo as regressões das etapas 00–02 (planta, contrato do controlador) e o contrato da etapa 03 (supervisor).
+- Comando e resultado: `make test ETAPA=03 PYTHON=.venv/bin/python` -> `Resumo: PASSOU; 17 executaveis autorais C++ e 38 casos autorais Python`; 57 testes: 12 da planta, 5 do controlador, 2 do supervisor e 38 autorais Python, além de 17 executáveis C++.
+- Arquivos/commits: ETAPA_ATUAL, tests/; branch feat/supervisor-historico.
+- Observações/lacunas: o link da CI do commit final depende de push (não realizado nesta tarefa).

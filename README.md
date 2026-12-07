@@ -456,3 +456,25 @@ Organização: `LeitorTelemetria` → `ValidadorTelemetria` (mesmas regras do co
 campos extras do controlador são opcionais) → `DiagnosticoAquisicao` (relógio
 injetável) → `RepositorioHistorico` → `ServicoSupervisor` → `interface/componentes.py`.
 A tela não recalcula a política: só apresenta o que o controlador publicou.
+
+### 9.9. Histórico SQLite e exportação CSV
+
+- Banco: `POO_HISTORICO` ou, por padrão, `historico/supervisor.sqlite` **ao lado** do
+  diretório de dados (nunca dentro dele; `/historico/` está no `.gitignore`).
+- Tabela `registros` com `UNIQUE (sessao, ciclo)` e `INSERT OR IGNORE`: reler o
+  mesmo snapshot, atualizar ou reiniciar a tela não duplica registros. A
+  deduplicação **não** usa o timestamp (vários ciclos podem ter o mesmo segundo).
+- Colunas legíveis (`nivel`, `temperatura`, `bomba`, `aquecedor`, `ultimo_comando`,
+  `alarmes`) permitem consultar por SQL sem abrir a tela; a coluna `documento` guarda
+  o JSON completo, relido pelo `ValidadorTelemetria` (registro corrompido gera erro
+  de persistência e nunca vira medição).
+- A tela registra só telemetria válida (ausente/inválida não é gravada); registros
+  obsoletos são gravados, pois são a última aquisição válida.
+- Seção "Histórico persistido": escolha da sessão, tabela dos últimos 500 registros
+  e botão **Exportar CSV** com **exatamente** as linhas exibidas (mesma função
+  `ExportadorCsv.linhas`). Colunas: `sessao, ciclo, timestamp_utc, nivel_pct,
+  temperatura_C, bomba_pct, aquecedor_pct, ultimo_comando, erro_comando, motivo_seguro, alarmes`.
+- O histórico registra os snapshots que o supervisor chegou a ler: se ele for mais
+  lento que a planta, ciclos podem faltar. O histórico **não** é garantido sem perdas.
+- Se o banco não puder ser aberto, a tela mostra o erro e continua apresentando a
+  telemetria com histórico em memória.

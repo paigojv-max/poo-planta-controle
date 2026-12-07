@@ -56,11 +56,13 @@ class ConfiguracaoSupervisor:
 
         Parametros:
             ambiente: mapeamento de variáveis (padrão: os.environ). Usa POO_DADOS
-                (padrão "dados") e POO_HISTORICO (padrão "historico/supervisor.sqlite").
+                (padrão "dados") e POO_HISTORICO (padrão: "historico/supervisor.sqlite"
+                ao lado do diretório de dados, nunca dentro dele).
 
         Retorno:
             ConfiguracaoSupervisor com os demais valores padrão.
         """
         ambiente = os.environ if ambiente is None else ambiente
-        return cls(Path(ambiente.get("POO_DADOS", "dados")),
-                   Path(ambiente.get("POO_HISTORICO", "historico/supervisor.sqlite")))
+        dados = Path(ambiente.get("POO_DADOS", "dados"))
+        padrao = dados.parent / "historico" / "supervisor.sqlite"
+        return cls(dados, Path(ambiente.get("POO_HISTORICO", padrao)))

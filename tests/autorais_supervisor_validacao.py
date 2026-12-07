@@ -19,8 +19,9 @@ class TestConfiguracaoSupervisor(unittest.TestCase):
         self.assertEqual(config.diretorio_dados, Path("dados"))
         self.assertEqual(config.caminho_telemetria, Path("dados/telemetria.json"))
         self.assertEqual(config.prazo_obsolescencia_s, 10)
-        self.assertNotEqual(config.caminho_banco.parent, config.diretorio_dados,
-                            "o banco não pode ficar no diretório de integração")
+        self.assertEqual(config.caminho_banco, Path("historico/supervisor.sqlite"))
+        self.assertEqual(ConfiguracaoSupervisor.do_ambiente({"POO_DADOS": "/a/dados"}).caminho_banco,
+                         Path("/a/historico/supervisor.sqlite"), "banco ao lado, nunca dentro de POO_DADOS")
         config = ConfiguracaoSupervisor.do_ambiente({"POO_DADOS": "/x", "POO_HISTORICO": "/y/h.db"})
         self.assertEqual((config.diretorio_dados, config.caminho_banco), (Path("/x"), Path("/y/h.db")))
 

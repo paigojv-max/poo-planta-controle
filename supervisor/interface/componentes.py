@@ -115,3 +115,18 @@ def mostrar_graficos(historico):
     for coluna, tipo in zip(colunas, ("nivel", "temperatura")):
         coluna.caption(ROTULOS[tipo])
         coluna.line_chart(serie_grandeza(historico, tipo))
+
+
+def mostrar_tabela_historico(linhas, conteudo_csv, nome_arquivo):
+    """Mostra o histórico persistido consultado e o botão de exportação.
+
+    Parametros:
+        linhas: linhas preparadas por ExportadorCsv.linhas (as mesmas do CSV).
+        conteudo_csv: texto gerado por ExportadorCsv.gerar para essas linhas.
+        nome_arquivo: nome sugerido para o download.
+    """
+    st.caption(f"{len(linhas)} registro(s) consultado(s) no SQLite (deduplicados por sessão/ciclo).")
+    if linhas:
+        st.dataframe(pd.DataFrame(linhas), hide_index=True)
+    st.download_button("Exportar CSV", conteudo_csv, file_name=nome_arquivo, mime="text/csv",
+                       disabled=not linhas)

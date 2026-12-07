@@ -7,7 +7,7 @@ Mantém app.py fino e testável sem Streamlit. Não desenha a interface e não
 recalcula a política de controle.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import List, Optional
 
 from supervisor.diagnostico_aquisicao import Diagnostico
@@ -57,12 +57,42 @@ class ServicoSupervisor:
             ResultadoSupervisor. Telemetria ausente ou inválida não é registrada
             e não substitui o histórico; leituras obsoletas são registradas
             (são a última aquisição válida), mas marcadas pelo diagnóstico.
+            Falha de persistência não esconde a telemetria válida: o histórico
+            fica vazio e o diagnóstico acrescenta o motivo.
         """
         try:
             registro = self.validador.validar(self.leitor.ler())
         except ErroSupervisor as erro:
-            return ResultadoSupervisor(self.diagnostico.de_falha(erro),
-                                       historico=self.repositorio.consultar(limite=self.limite_historico))
-        novo = self.repositorio.registrar(registro)
-        historico = self.repositorio.consultar(sessao=registro.sessao, limite=self.limite_historico)
-        return ResultadoSupervisor(self.diagnostico.avaliar(registro), registro, historico, novo)
+            diagnostico = self.diagnostico.de_falha(erro)
+            try:
+                return ResultadoSupervisor(diagnostico, historico=self.consultar_historico())
+            except ErroSupervisor as falha:
+                return ResultadoSupervisor(self._sem_historico(diagnostico, falha))
+        diagnostico = self.diagnostico.avaliar(registro)
+        try:
+            novo = self.repositorio.registrar(registro)
+            historico = self.consultar_historico(registro.sessao)
+        except ErroSupervisor as falha:
+            return ResultadoSupervisor(self._sem_historico(diagnostico, falha), registro)
+        return ResultadoSupervisor(diagnostico, registro, historico, novo)
+
+    @staticmethod
+    def _sem_historico(diagnostico, falha):
+        return replace(diagnostico, mensagem=f"{diagnostico.mensagem} Histórico indisponível: {falha.mensagem}")
+
+    def consultar_historico(self, sessao=None):
+        """Consulta o histórico persistido para a tabela e a exportação.
+
+        Parametros:
+            sessao: sessão escolhida (None = todas).
+
+        Retorno:
+            Lista de RegistroTelemetria (os últimos limite_historico).
+        """
+        return self.repositorio.consultar(sessao=sessao, limite=self.limite_historico)
+
+    def sessoes(self):
+        """Retorno:
+            Sessões registradas no histórico.
+        """
+        return self.repositorio.sessoes()
